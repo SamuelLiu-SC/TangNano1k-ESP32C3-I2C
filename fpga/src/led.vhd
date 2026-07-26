@@ -22,6 +22,7 @@ architecture Behavioral of led is
     signal led_reg : std_logic_vector(2 downto 0) := "110";
     signal wI2C_SDA_DRIVE_LOW : std_logic;
     signal wI2C_DATA : std_logic_vector (7 downto 0);
+    signal wI2C_DATA_WORD : std_logic_vector (15 downto 0);
     signal wPWM_OUT : std_logic;    
 begin
 
@@ -76,14 +77,15 @@ begin
             scl_i => scl,
             sda_i => sda,
             sda_drive_low => wI2C_SDA_DRIVE_LOW,
-            data_byte => wI2C_DATA
+            data_byte => wI2C_DATA,
+            data_word => wI2C_DATA_WORD
         );
 
-    u_pwm: entity work.pwm8
+    u_pwm: entity work.pwm16
         port map (
             clk => sys_clk,
             resetn => sys_rst_n,
-            duty => wI2C_DATA,
+            duty => wI2C_DATA_WORD,
             pwm_out => wPWM_OUT
         );
 

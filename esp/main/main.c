@@ -5,51 +5,28 @@
 #include "freertos/task.h"
 #include "driver/i2c_master.h"
 
-#define I2C_MASTER_SDA_IO   8       // Change to your SDA GPIO pin (e.g., GPIO 5 for ESP32-C3)
-#define I2C_MASTER_SCL_IO   9       // Change to your SCL GPIO pin (e.g., GPIO 6 for ESP32-C3)
+#define I2C_MASTER_SDA_IO   8       // SDA GPIO pin
+#define I2C_MASTER_SCL_IO   9       // SCL GPIO pin
 #define I2C_MASTER_PORT     I2C_NUM_0
+#define SLAVE_ADDR          0x42    // FPGA I2C slave address
+#define I2C_RETRY_MAX       3       // Max retries for failed writes
 
-static const char *TAG = "i2c_scanner";
+static const char *TAG = "i2c_pwm_16bit";
 
-
-// Assume 'bus_handle' has already been initialized (from the previous step)
-void communicate_with_device(i2c_master_bus_handle_t bus_handle, uint8_t tx_rx_data)
+// Helper function to write with retry logic
+esp_err_t i2c_write_with_retry(i2c_master_dev_handle_t dev_handle, uint8_t *data, size_t len)
 {
-    // 1. Configure the target I2C slave device
-    i2c_device_config_t dev_config = {
-        .dev_addr_length = I2C_ADDR_BIT_LEN_7,
-        .device_address = 0x42,               // Your target address
-        .scl_speed_hz = 100000,               // Standard 100kHz speed
-    };
-
-    i2c_master_dev_handle_t dev_handle;
-    // Register the device to the bus
-    ESP_ERROR_CHECK(i2c_master_bus_add_device(bus_handle, &dev_config, &dev_handle));
-
-    // 2. Transmit (Send) 1 Byte to the device
-    uint8_t tx_data = tx_rx_data; // The data byte you want to send
-    esp_err_t err_write = i2c_master_transmit(dev_handle, &tx_data, 1, 100); // 100ms timeout
-    
-    if (err_write == ESP_OK) {
-        ESP_LOGI(TAG, "Successfully sent byte: 0x%02X to 0x42", tx_data);
-    } else {
-        ESP_LOGE(TAG, "Failed to send data. Error: %s", esp_err_to_name(err_write));
+    for (int attempt = 0; attempt < I2C_RETRY_MAX; attempt++) {
+        esp_err_t ret = i2c_master_transmit(dev_handle, data, len, -1);
+        if (ret == ESP_OK) {
+            return ESP_OK;
+        }
+        if (attempt < I2C_RETRY_MAX - 1) {
+            vTaskDelay(pdMS_TO_TICKS(1));  // 1ms delay before retry
+        }
     }
-
-    // 3. Receive (Read) 1 Byte from the device
-    uint8_t rx_data = 0;
-    esp_err_t err_read = i2c_master_receive(dev_handle, &rx_data, 1, 100); // 100ms timeout
-
-    if (err_read == ESP_OK) {
-        ESP_LOGI(TAG, "Successfully read byte: 0x%02X from 0x42", rx_data);
-    } else {
-        ESP_LOGE(TAG, "Failed to read data. Error: %s", esp_err_to_name(err_read));
-    }
-
-    // 4. (Optional) Remove the device handle if you won't use it anymore
-    // ESP_ERROR_CHECK(i2c_master_bus_rm_device(dev_handle));
+    return ESP_ERR_TIMEOUT;  // Return timeout after all retries exhausted
 }
-
 
 void app_main(void)
 {
@@ -60,60 +37,58 @@ void app_main(void)
         .scl_io_num = I2C_MASTER_SCL_IO,
         .sda_io_num = I2C_MASTER_SDA_IO,
         .glitch_ignore_cnt = 7,
-        .flags.enable_internal_pullup = true, // Enable internal pull-ups (external preferred)
+        .flags.enable_internal_pullup = true,
     };
 
     i2c_master_bus_handle_t bus_handle = NULL;
     ESP_ERROR_CHECK(i2c_new_master_bus(&bus_config, &bus_handle));
-    ESP_LOGI(TAG, "I2C initialized successfully, starting scan...");
+    ESP_LOGI(TAG, "I2C master initialized successfully");
+
+    // 2. Configure the target I2C slave device
+    i2c_device_config_t dev_cfg = {
+        .dev_addr_length = I2C_ADDR_BIT_LEN_7,
+        .device_address = SLAVE_ADDR,
+        .scl_speed_hz = 100000,  // 100 kHz
+    };
+
+    i2c_master_dev_handle_t dev_handle = NULL;
+    ESP_ERROR_CHECK(i2c_master_bus_add_device(bus_handle, &dev_cfg, &dev_handle));
+    ESP_LOGI(TAG, "Device added at address 0x%02X", SLAVE_ADDR);
+
+    uint32_t pwm_value = 0;
+    uint8_t data[2];
 
     while (1) {
-        int found_devices = 0;
-        printf("     0  1  2  3  4  5  6  7  8  9  a  b  c  d  e  f\n");
-        
-        // Scan standard 7-bit addresses from 0x08 to 0x77
-        for (int i = 0; i < 128; i += 16) {
-            printf("%02x: ", i);
-            for (int j = 0; j < 16; j++) {
-                int addr = i + j;
-                if (addr < 0x08 || addr > 0x77) {
-                    printf("   ");
-                    continue;
-                }
+        // Ramp PWM from 0 to 65535
+        for (pwm_value = 0; pwm_value <= 65535; pwm_value += 256) {
+            // Split 16-bit value into two 8-bit bytes (high byte first, then low byte)
+            data[0] = (pwm_value >> 8) & 0xFF;  // High byte
+            data[1] = pwm_value & 0xFF;         // Low byte
 
-                // Probe the address (-1 means default timeout)
-                esp_err_t ret = i2c_master_probe(bus_handle, addr, -1);
-                if (ret == ESP_OK) {
-                    printf("%02x ", addr);
-                    found_devices++;
-                } else {
-                    printf("-- ");
-                }
+            // Write 2 bytes to the FPGA slave with retry logic
+            esp_err_t ret = i2c_write_with_retry(dev_handle, data, sizeof(data));
+            if (ret == ESP_OK) {
+                ESP_LOGI(TAG, "PWM set to 0x%04X (high=0x%02X, low=0x%02X)", pwm_value, data[0], data[1]);
+            } else {
+                ESP_LOGE(TAG, "Failed to write PWM value after retries: %s", esp_err_to_name(ret));
             }
-            printf("\n");
-        }
-                
-        if (found_devices == 0) {
-            ESP_LOGI(TAG, "No I2C devices found.");
-        } else {
-            ESP_LOGI(TAG, "Found %d device(s).", found_devices);
+
+            vTaskDelay(pdMS_TO_TICKS(10));  // 10 ms between updates
         }
 
-        // Communicate with the device at address 0x42
-        for (size_t i = 0; i < 256; i++)
-        {
-            /* code */
-            communicate_with_device(bus_handle, i);
-            vTaskDelay(pdMS_TO_TICKS(10)); // Delay between each communication
+        // Ramp back down
+        for (pwm_value = 65535; pwm_value >= 256; pwm_value -= 256) {
+            data[0] = (pwm_value >> 8) & 0xFF;
+            data[1] = pwm_value & 0xFF;
+
+            esp_err_t ret = i2c_write_with_retry(dev_handle, data, sizeof(data));
+            if (ret == ESP_OK) {
+                ESP_LOGI(TAG, "PWM set to 0x%04X", pwm_value);
+            } else {
+                ESP_LOGE(TAG, "Failed to write PWM value after retries: %s", esp_err_to_name(ret));
+            }
+
+            vTaskDelay(pdMS_TO_TICKS(10));
         }
-        for (size_t i = 0; i < 256; i++)
-        {
-            /* code */
-            communicate_with_device(bus_handle, 255 - i);
-            vTaskDelay(pdMS_TO_TICKS(10)); // Delay between each communication
-        }        
-
-
-        vTaskDelay(pdMS_TO_TICKS(2000)); // Scan every 5 seconds
     }
 }

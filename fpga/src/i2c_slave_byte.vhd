@@ -12,7 +12,8 @@ entity i2c_slave_byte is
         scl_i         : in  std_logic;
         sda_i         : in  std_logic;
         sda_drive_low : out std_logic;
-        data_byte     : out std_logic_vector(7 downto 0)
+        data_byte     : out std_logic_vector(7 downto 0);
+        data_word     : out std_logic_vector(15 downto 0)
     );
 end entity;
 
@@ -31,6 +32,9 @@ architecture rtl of i2c_slave_byte is
 
     signal rx_shift       : std_logic_vector(7 downto 0) := (others => '0');
     signal data_reg       : std_logic_vector(7 downto 0) := (others => '0');
+    signal data_low       : std_logic_vector(7 downto 0) := (others => '0');
+    signal data_high      : std_logic_vector(7 downto 0) := (others => '0');
+    signal byte_cnt       : integer range 0 to 1 := 0;
     signal bit_cnt        : integer range 0 to 7 := 0;
     signal tx_bit         : integer range 0 to 7 := 7;
     signal addr_match     : std_logic := '0';
@@ -41,6 +45,7 @@ architecture rtl of i2c_slave_byte is
 begin
     sda_drive_low <= drive_low_int;
     data_byte <= data_reg;
+    data_word <= data_high & data_low;
 
     process (clk, resetn)
         variable start_cond : boolean;
@@ -59,6 +64,9 @@ begin
             sda_prev <= '1';
             rx_shift <= (others => '0');
             data_reg <= (others => '0');
+            data_low <= (others => '0');
+            data_high <= (others => '0');
+            byte_cnt <= 0;
             bit_cnt <= 0;
             tx_bit <= 7;
             addr_match <= '0';
@@ -88,6 +96,7 @@ begin
             elsif start_cond then
                 state <= ADDR;
                 bit_cnt <= 0;
+                byte_cnt <= 0;
                 addr_match <= '0';
                 rw_read <= '0';
                 drive_low_int <= '0';
@@ -152,6 +161,11 @@ begin
                             rx_shift <= rx_shift(6 downto 0) & sda_ff2;
                             if bit_cnt = 7 then
                                 data_reg <= rx_shift(6 downto 0) & sda_ff2;
+                                if byte_cnt = 0 then
+                                    data_high <= rx_shift(6 downto 0) & sda_ff2;
+                                else
+                                    data_low <= rx_shift(6 downto 0) & sda_ff2;
+                                end if;
                                 state <= RX_ACK;
                                 ack_phase <= '0';
                                 bit_cnt <= 0;
@@ -168,8 +182,15 @@ begin
                             else
                                 drive_low_int <= '0';
                                 ack_phase <= '0';
-                                state <= RX_DATA;
-                                bit_cnt <= 0;
+                                if byte_cnt = 0 then
+                                    byte_cnt <= 1;
+                                    state <= RX_DATA;
+                                    bit_cnt <= 0;
+                                else
+                                    -- After 2 bytes received, release SDA and wait for STOP
+                                    byte_cnt <= 0;
+                                    state <= IDLE;
+                                end if;
                             end if;
                         end if;
 

@@ -8,6 +8,7 @@
         <File path="src/led.vhd" type="file.vhdl" enable="1"/>
         <File path="src/i2c_slave_byte.vhd" type="file.vhdl" enable="1"/>
         <File path="src/pwm8.vhd" type="file.vhdl" enable="1"/>
+        <File path="src/pwm16.vhd" type="file.vhdl" enable="1"/>
         <File path="src/led_prj.cst" type="file.cst" enable="1"/>
     </FileList>
 </Project>
