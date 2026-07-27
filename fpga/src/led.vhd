@@ -21,9 +21,9 @@ architecture Behavioral of led is
     signal counter : unsigned(31 downto 0) := (others => '0');
     signal led_reg : std_logic_vector(2 downto 0) := "110";
     signal wI2C_SDA_DRIVE_LOW : std_logic;
-    signal wI2C_DATA : std_logic_vector (7 downto 0);
-    signal wI2C_DATA_WORD : std_logic_vector (15 downto 0);
-    signal wPWM_OUT : std_logic;    
+    signal wOpA : std_logic_vector(15 downto 0);
+    signal wOpB : std_logic_vector(15 downto 0);
+    signal wProduct : std_logic_vector(31 downto 0);
 begin
 
     -- Drive the output port with the internal register
@@ -63,6 +63,8 @@ begin
     led3 <= not scl; -- Directly connect led3 to the scl signal for testing purposes
     led2 <= not sda; -- Directly connect led2 to the sda signal for testing purposes
 
+    wProduct <= std_logic_vector(unsigned(wOpA) * unsigned(wOpB));
+
     -- I2C slave on MKR D11 (SDA) and D12 (SCL).
     sda <= '0' when wI2C_SDA_DRIVE_LOW = '1' else 'Z';
     scl <= 'Z';
@@ -77,19 +79,12 @@ begin
             scl_i => scl,
             sda_i => sda,
             sda_drive_low => wI2C_SDA_DRIVE_LOW,
-            data_byte => wI2C_DATA,
-            data_word => wI2C_DATA_WORD
+            operand_a => wOpA,
+            operand_b => wOpB,
+            product_in => wProduct
         );
 
-    u_pwm: entity work.pwm16
-        port map (
-            clk => sys_clk,
-            resetn => sys_rst_n,
-            duty => wI2C_DATA_WORD,
-            pwm_out => wPWM_OUT
-        );
-
-    -- Drive Arduino D8 from FPGA with PWM duty set over I2C.
-    ledpwm <= wPWM_OUT;
+    -- Show LSB of product on output pin for a quick hardware sanity check.
+    ledpwm <= wProduct(0);
 
 end Behavioral;

@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Module name="led" Register="26" Alu="240" Lut="304" T_Register="106(26)" T_Alu="240(240)" T_Lut="533(304)">
+ <SubModule name="u_i2c_slave" Register="80" Lut="229" T_Register="80(80)" T_Lut="229(229)"/>
+</Module>

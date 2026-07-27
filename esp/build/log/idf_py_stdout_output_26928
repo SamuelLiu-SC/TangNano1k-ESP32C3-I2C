@@ -1,0 +1,90 @@
+Command: /home/lincoln/.espressif/tools/python/v6.0/venv/bin/python /home/lincoln/.espressif/v6.0/esp-idf/tools/idf_monitor.py -p /dev/ttyACM0 -b 115200 --toolchain-prefix riscv32-esp-elf- --target esp32c3 --revision 3 --decode-panic backtrace /home/lincoln/FPGA/tangnano1k/TangNano-1K-examples-main/example_led3_addESP_multiplier/esp/build/esp32c3_tangnano1k_example.elf /home/lincoln/FPGA/tangnano1k/TangNano-1K-examples-main/example_led3_addESP_multiplier/esp/build/bootloader/bootloader.elf -m '/home/lincoln/.espressif/tools/python/v6.0/venv/bin/python' '/home/lincoln/.espressif/v6.0/esp-idf/tools/idf.py'
+ESP-ROM:esp32c3-api1-20210207
+Build:Feb  7 2021
+rst:0x15 (USB_UART_CHIP_RESET),boot:0xd (SPI_FAST_FLASH_BOOT)
+Saved PC:0x4004c97e
+SPIWP:0xee
+mode:DIO, clock div:1
+load:0x3fcd5830,len:0x155c
+load:0x403cbf10,len:0xce0
+load:0x403ce710,len:0x2fbc
+entry 0x403cbf1a
+[0;32mI (24) boot: ESP-IDF v6.0 2nd stage bootloader[0m
+[0;32mI (24) boot: compile time Jul 27 2026 17:19:12[0m
+[0;32mI (25) boot: chip revision: v0.4[0m
+[0;32mI (25) boot: efuse block revision: v1.3[0m
+[0;32mI (28) boot.esp32c3: SPI Speed      : 80MHz[0m
+[0;32mI (32) boot.esp32c3: SPI Mode       : DIO[0m
+[0;32mI (35) boot.esp32c3: SPI Flash Size : 4MB[0m
+[0;32mI (39) boot: Enabling RNG early entropy source...[0m
+[0;32mI (44) boot: Partition Table:[0m
+[0;32mI (46) boot: ## Label            Usage          Type ST Offset   Length[0m
+[0;32mI (53) boot:  0 nvs              WiFi data        01 02 00009000 00006000[0m
+[0;32mI (59) boot:  1 phy_init         RF data          01 01 0000f000 00001000[0m
+[0;32mI (66) boot:  2 factory          factory app      00 00 00010000 00100000[0m
+[0;32mI (72) boot: End of partition table[0m
+[0;32mI (75) esp_image: segment 0: paddr=00010020 vaddr=3c020020 size=0741ch ( 29724) map[0m
+[0;32mI (88) esp_image: segment 1: paddr=00017444 vaddr=3fc89400 size=01750h (  5968) load[0m
+[0;32mI (91) esp_image: segment 2: paddr=00018b9c vaddr=40380000 size=0747ch ( 29820) load[0m
+[0;32mI (103) esp_image: segment 3: paddr=00020020 vaddr=42000020 size=11b38h ( 72504) map[0m
+[0;32mI (116) esp_image: segment 4: paddr=00031b60 vaddr=4038747c size=01e78h (  7800) load[0m
+[0;32mI (118) esp_image: segment 5: paddr=000339e0 vaddr=50000000 size=00024h (    36) load[0m
+[0;32mI (123) boot: Loaded app from partition at offset 0x10000[0m
+[0;32mI (125) boot: Disabling RNG early entropy source...[0m
+[0;32mI (141) cpu_start: Unicore app[0m
+[0;32mI (150) cpu_start: GPIO 20 and 21 are used as console UART I/O pins[0m
+[0;32mI (150) cpu_start: Pro cpu start user code[0m
+[0;32mI (150) cpu_start: cpu freq: 160000000 Hz[0m
+[0;32mI (152) app_init: Application information:[0m
+[0;32mI (156) app_init: Project name:     esp32c3_tangnano1k_example[0m
+[0;32mI (161) app_init: App version:      3c5ca02-dirty[0m
+[0;32mI (166) app_init: Compile time:     Jul 27 2026 17:19:06[0m
+[0;32mI (171) app_init: ELF file SHA256:  6c52203a9...[0m
+[0;32mI (175) app_init: ESP-IDF:          v6.0[0m
+[0;32mI (179) efuse_init: Min chip rev:     v0.3[0m
+[0;32mI (183) efuse_init: Max chip rev:     v1.99 [0m
+[0;32mI (187) efuse_init: Chip rev:         v0.4[0m
+[0;32mI (190) heap_init: Initializing. RAM available for dynamic allocation:[0m
+[0;32mI (197) heap_init: At 3FC8BA90 len 00034570 (209 KiB): RAM[0m
+[0;32mI (202) heap_init: At 3FCC0000 len 0001C710 (113 KiB): Retention RAM[0m
+[0;32mI (208) heap_init: At 3FCDC710 len 00002950 (10 KiB): Retention RAM[0m
+[0;32mI (214) heap_init: At 50000024 len 00001FC4 (7 KiB): RTCRAM[0m
+[0;32mI (220) spi_flash: detected chip: generic[0m
+[0;32mI (223) spi_flash: flash io: dio[0m
+[0;32mI (226) sleep_gpio: Configure to isolate all GPIO pins in sleep state[0m
+[0;32mI (232) sleep_gpio: Enable automatic switching of GPIO sleep configuration[0m
+[0;32mI (239) main_task: Started on CPU0[0m
+[0;32mI (239) main_task: Calling app_main()[0m
+[0;32mI (239) i2c_mul_16x16: I2C master initialized successfully[0m
+[0;32mI (249) i2c_mul_16x16: Device added at address 0x42[0m
+[0;32mI (249) i2c_mul_16x16: A=0x0001 B=0x0101 PRODUCT=0x00000101[0m
+[1;31mE (759) i2c_mul_16x16: Mismatch A=0x0112 B=0x0204 FPGA=0x00000000 SW=0x00022848[0m
+[0;32mI (1259) i2c_mul_16x16: A=0x0223 B=0x0307 PRODUCT=0x000677F5[0m
+[0;32mI (1759) i2c_mul_16x16: A=0x0334 B=0x040A PRODUCT=0x000CF008[0m
+[0;32mI (2259) i2c_mul_16x16: A=0x0445 B=0x050D PRODUCT=0x00159081[0m
+[0;32mI (2759) i2c_mul_16x16: A=0x0556 B=0x0610 PRODUCT=0x00205960[0m
+[0;32mI (3259) i2c_mul_16x16: A=0x0667 B=0x0713 PRODUCT=0x002D4AA5[0m
+[0;32mI (3759) i2c_mul_16x16: A=0x0778 B=0x0816 PRODUCT=0x003C6450[0m
+[0;32mI (4259) i2c_mul_16x16: A=0x0889 B=0x0919 PRODUCT=0x004DA661[0m
+[0;32mI (4759) i2c_mul_16x16: A=0x099A B=0x0A1C PRODUCT=0x006110D8[0m
+[0;32mI (5259) i2c_mul_16x16: A=0x0AAB B=0x0B1F PRODUCT=0x0076A3B5[0m
+[0;32mI (5759) i2c_mul_16x16: A=0x0BBC B=0x0C22 PRODUCT=0x008E5EF8[0m
+[0;32mI (6259) i2c_mul_16x16: A=0x0CCD B=0x0D25 PRODUCT=0x00A842A1[0m
+[0;32mI (6759) i2c_mul_16x16: A=0x0DDE B=0x0E28 PRODUCT=0x00C44EB0[0m
+[0;32mI (7259) i2c_mul_16x16: A=0x0EEF B=0x0F2B PRODUCT=0x00E28325[0m
+[0;32mI (7759) i2c_mul_16x16: A=0x1000 B=0x102E PRODUCT=0x0102E000[0m
+[0;32mI (8259) i2c_mul_16x16: A=0x1111 B=0x1131 PRODUCT=0x01256541[0m
+[0;32mI (8759) i2c_mul_16x16: A=0x1222 B=0x1234 PRODUCT=0x014A12E8[0m
+[0;32mI (9259) i2c_mul_16x16: A=0x1333 B=0x1337 PRODUCT=0x0170E8F5[0m
+[0;32mI (9759) i2c_mul_16x16: A=0x1444 B=0x143A PRODUCT=0x0199E768[0m
+[0;32mI (10259) i2c_mul_16x16: A=0x1555 B=0x153D PRODUCT=0x01C50E41[0m
+[0;32mI (10759) i2c_mul_16x16: A=0x1666 B=0x1640 PRODUCT=0x01F25D80[0m
+[1;31mE (11259) i2c_mul_16x16: Mismatch A=0x1777 B=0x1743 FPGA=0x0221D5FF SW=0x0221D525[0m
+[0;32mI (11759) i2c_mul_16x16: A=0x1888 B=0x1846 PRODUCT=0x02537530[0m
+[0;32mI (12259) i2c_mul_16x16: A=0x1999 B=0x1949 PRODUCT=0x02873DA1[0m
+[0;32mI (12759) i2c_mul_16x16: A=0x1AAA B=0x1A4C PRODUCT=0x02BD2E78[0m
+[0;32mI (13259) i2c_mul_16x16: A=0x1BBB B=0x1B4F PRODUCT=0x02F547B5[0m
+[0;32mI (13759) i2c_mul_16x16: A=0x1CCC B=0x1C52 PRODUCT=0x032F8958[0m
+[0;32mI (14259) i2c_mul_16x16: A=0x1DDD B=0x1D55 PRODUCT=0x036BF361[0m
+[0;32mI (14759) i2c_mul_16x16: A=0x1EEE B=0x1E58 PRODUCT=0x03AA85D0[0m
+[0;32mI (15259) i2c_mul_16x16: A=0x1FFF B=0x1F5B PRODUCT=0x03EB40A5[0m
