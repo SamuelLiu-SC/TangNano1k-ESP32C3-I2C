@@ -1,6 +1,0 @@
-source "/home/lincoln/.espressif/v6.0/esp-idf/components/bootloader/Kconfig.projbuild"
-source "/home/lincoln/.espressif/v6.0/esp-idf/components/esp_app_format/Kconfig.projbuild"
-source "/home/lincoln/.espressif/v6.0/esp-idf/components/esp_rom/Kconfig.projbuild"
-source "/home/lincoln/.espressif/v6.0/esp-idf/components/esptool_py/Kconfig.projbuild"
-source "/home/lincoln/.espressif/v6.0/esp-idf/components/partition_table/Kconfig.projbuild"
-source "/home/lincoln/FPGA/tangnano1k/TangNano-1K-examples-main/example_led3_addESP_multiplier/esp/main/Kconfig.projbuild"

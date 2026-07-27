@@ -1,0 +1,7 @@
+# ESP-IDF generated artifacts
+esp/build/
+esp/managed_components/
+
+# Common editor/system noise
+.DS_Store
+Thumbs.db
