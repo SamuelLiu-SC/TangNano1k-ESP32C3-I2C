@@ -2,6 +2,12 @@
 esp/build/
 esp/managed_components/
 
+# FPGA generated artifacts (Gowin)
+fpga/impl/gwsynthesis/
+fpga/impl/pnr/
+fpga/.gowin_run.tcl
+fpga/led_prj.gprj.user
+
 # Common editor/system noise
 .DS_Store
 Thumbs.db
